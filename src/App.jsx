@@ -202,6 +202,13 @@ export default function App() {
   const initialQueueLoadedRef = useRef(false);
   const seenWaitingIdsRef = useRef(new Set());
   const notifiedExpiredPickupRef = useRef(new Set());
+  const activeTabRef = useRef(activeTab);
+const isStaffUnlockedRef = useRef(isStaffUnlocked);
+
+useEffect(() => {
+  activeTabRef.current = activeTab;
+  isStaffUnlockedRef.current = isStaffUnlocked;
+}, [activeTab, isStaffUnlocked]);
 
   const liveOrigin =
     typeof window !== 'undefined' ? window.location.origin : 'https://your-digicam-pager.vercel.app';
