@@ -199,6 +199,9 @@ export default function App() {
   const [urlCopied, setUrlCopied] = useState(false);
 
   const prevCalledTicketRef = useRef(null);
+  const intialQueueLoadedRef = useRef(false);
+  const seenWaitingIdsRef = useRef(new Set());
+  const notifiedExpiredPickupRef = useRef(new Set());
 
   const liveOrigin =
     typeof window !== 'undefined' ? window.location.origin : 'https://your-digicam-pager.vercel.app';
@@ -303,6 +306,20 @@ export default function App() {
         const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
         list.sort((a, b) => (a.sortOrder ?? a.order ?? 0) - (b.sortOrder ?? b.order ?? 0));
         setQueue(list);
+
+// Notify staff when a brand new guest joins (skip initial page load)
+const currentWaiting = list.filter((g) => g.status === 'waiting');
+if (!initialQueueLoadedRef.current) {
+  currentWaiting.forEach((g) => seenWaitingIdsRef.current.add(g.id));
+  initialQueueLoadedRef.current = true;
+} else {
+  const newlyJoined = currentWaiting.filter((g) => !seenWaitingIdsRef.current.has(g.id));
+  newlyJoined.forEach((g) => {
+    seenWaitingIdsRef.current.add(g.id);
+    if (soundEnabled) playPagerChime();
+    showToast(`New guest in queue: ${g.ticket} (${g.name})`, 'info');
+  });
+}
       },
       (err) => {
         console.error('Queue listener error:', err);
@@ -395,6 +412,23 @@ export default function App() {
     }
   }, [myQueueEntry, myTicketId, soundEnabled]);
 
+  // --- Staff Alert: 3-min Pickup Window Expired ---
+useEffect(() => {
+  cameras.forEach((cam) => {
+    if (cam.status === 'called' && cam.endsAt && nowMs >= cam.endsAt) {
+      const key = `${cam.id}_${cam.ticketId}`;
+      if (!notifiedExpiredPickupRef.current.has(key)) {
+        notifiedExpiredPickupRef.current.add(key);
+        if (soundEnabled) playPagerChime();
+        showToast(
+          `Pickup timer expired for ${cam.ticket} (${cam.label})! Move to back?`,
+          'warn'
+        );
+      }
+    }
+  });
+}, [cameras, nowMs, soundEnabled]);
+  
   // --- Guest Action: Join Queue (Atomic Ticket Number Transaction) ---
   const handleJoinQueue = async (e) => {
     e.preventDefault();
@@ -626,6 +660,71 @@ export default function App() {
     }
   };
 
+  // Move a no-show guest (whose 3-min pickup window expired) to the back of the queue
+const handleMoveToBack = async (cam) => {
+  if (!db || !cam?.ticketId) return;
+  const entry = queue.find((g) => g.id === cam.ticketId);
+  if (!entry) return;
+
+  try {
+    const maxSort = queue.reduce(
+      (max, g) => Math.max(max, g.sortOrder ?? (g.order || 0) * 100),
+      0
+    );
+
+    const batch = writeBatch(db);
+    // Move ticket to the back of the waiting queue
+    batch.update(doc(db, 'artifacts', appId, 'public', 'data', 'queue', entry.id), {
+      status: 'waiting',
+      assignedCam: null,
+      sortOrder: maxSort + 100,
+      requeuedCount: (entry.requeuedCount || 0) + 1,
+    });
+    // Free up the camera for the next person
+    batch.update(doc(db, 'artifacts', appId, 'public', 'data', 'cameras', cam.id), {
+      status: 'available',
+      ticketId: null,
+      ticket: null,
+      borrower: null,
+      endsAt: null,
+      telegramChatId: null,
+      telegramLinked: false,
+      nudgeSent: false,
+    });
+    await batch.commit();
+
+    // Let them know on Telegram if linked
+    if (entry.telegramChatId) {
+      await sendRealTelegramAlert(
+        entry.telegramChatId,
+        `⏳ <b>Missed your 3-min pickup window!</b>\n\nYou've been pushed to the back of the queue for Ticket <b>${entry.ticket}</b>. We'll buzz you again when it's your turn!`
+      );
+    }
+
+    showToast(`Moved ${entry.ticket} to back of queue & freed ${cam.label}`, 'warn');
+  } catch (err) {
+    console.error('Move to back error:', err);
+    showToast('Failed to move guest to back.', 'warn');
+  }
+};
+
+// One-tap Telegram bump to ask an active guest to return the camera
+const handleBumpReturnCamera = async (cam) => {
+  if (!db || !cam) return;
+  if (!cam.telegramChatId) {
+    showToast('Guest has not linked Telegram.', 'warn');
+    return;
+  }
+
+  const res = await sendRealTelegramAlert(
+    cam.telegramChatId,
+    `📸 <b>Time to return ${cam.label}!</b>\n\nYour turn is wrapping up—please head back to the Digicam Booth so the next guest can shoot. Thank you!`
+  );
+  if (res.ok) {
+    showToast(`Sent return reminder to ${cam.ticket} (${cam.label})`, 'success');
+  }
+};
+  
   const handleMoveUp = async (guestId) => {
     if (!db) return;
     const idx = waitingQueue.findIndex((g) => g.id === guestId);
