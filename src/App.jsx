@@ -1216,18 +1216,7 @@ const handleBumpReturnCamera = async (cam) => {
                         </p>
                       </div>
 
-                      <button
-                        onClick={() => {
-                          playPagerChime();
-                          if (typeof navigator !== 'undefined' && navigator.vibrate) {
-                            navigator.vibrate([200, 100, 200]);
-                          }
-                        }}
-                        className="w-full py-2.5 rounded-xl bg-zinc-950/15 hover:bg-zinc-950/25 font-semibold text-xs flex items-center justify-center gap-1.5"
-                      >
-                        <Vibrate className="w-3.5 h-3.5" />
-                        Test Chime / Vibrate
-                      </button>
+                    
                     </div>
                   ) : myCamera && myCamera.status === 'in_use' ? (
                     /* STATE 2: ACTIVE CAMERA COUNTDOWN */
