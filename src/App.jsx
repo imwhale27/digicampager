@@ -320,13 +320,14 @@ if (!initialQueueLoadedRef.current) {
   currentWaiting.forEach((g) => seenWaitingIdsRef.current.add(g.id));
   initialQueueLoadedRef.current = true;
 } else {
-  const newlyJoined.forEach((g) => {
-  seenWaitingIdsRef.current.add(g.id);
-  if (activeTabRef.current === 'staff' && isStaffUnlockedRef.current) {
-    if (soundEnabled) playPagerChime();
-    showToast(`New guest in queue: ${g.ticket} (${g.name})`, 'info');
-  }
-});
+  const newlyJoined = currentWaiting.filter((g) => !seenWaitingIdsRef.current.has(g.id));
+  newlyJoined.forEach((g) => {
+    seenWaitingIdsRef.current.add(g.id);
+    if (activeTabRef.current === 'staff' && isStaffUnlockedRef.current) {
+      if (soundEnabled) playPagerChime();
+      showToast(`New guest in queue: ${g.ticket} (${g.name})`, 'info');
+    }
+  });
 }
       },
       (err) => {
