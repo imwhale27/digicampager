@@ -1197,28 +1197,12 @@ const handleBumpReturnCamera = async (cam) => {
             <p className="text-xs sm:text-sm font-semibold leading-relaxed">
               Your 3-minute pickup window has ended—you&apos;ll be moved to the back of the queue if you haven&apos;t checked in at the booth.
             </p>
-          )}
-        </div>
-      );
-    })()}
-  </div>
-) :
-
-                      <div className="w-full bg-zinc-950 text-white rounded-2xl p-4 shadow-xl border border-zinc-800">
-                        <p className="text-[10px] font-mono uppercase tracking-widest text-[#f59e0b]">
-                          Assigned Unit
-                        </p>
-                        <p className="text-3xl font-mono font-black tracking-wider mt-1">
-                          {myCamera?.label || myQueueEntry.assignedCam}
-                        </p>
-                        <p className="text-xs text-zinc-400 mt-0.5">
-                          {myCamera?.model || 'Digital Camera'}
-                        </p>
-                      </div>
-
-                    
-                    </div>
-                  ) : myCamera && myCamera.status === 'in_use' ? (
+            )}
+          </div>
+        );
+      })()}
+    </div>
+  ) : myCamera && myCamera.status === 'in_use' ? (
                     /* STATE 2: ACTIVE CAMERA COUNTDOWN */
                     <div className="flex-1 flex flex-col justify-between py-2">
                       <div className="flex items-center justify-between">
