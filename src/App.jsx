@@ -1321,6 +1321,12 @@ const handleBumpReturnCamera = async (cam) => {
                         <p className="text-sm font-medium text-zinc-300">{myQueueEntry.name}</p>
                       </div>
 
+                      {myQueueEntry.requeuedCount > 0 && (
+  <div className="mt-3 rounded-xl bg-amber-500/10 border border-amber-500/40 px-3 py-2 text-xs text-amber-200 leading-relaxed">
+    You&apos;ve been pushed to the back of the queue because your pickup window ended. We&apos;ll buzz you again when it&apos;s your turn!
+  </div>
+)}
+
                       <div className="grid grid-cols-2 gap-3 my-2">
                         <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-3.5 text-center">
                           <p className="text-[10px] font-mono uppercase tracking-widest text-zinc-500">
