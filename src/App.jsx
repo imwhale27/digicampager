@@ -199,7 +199,7 @@ export default function App() {
   const [urlCopied, setUrlCopied] = useState(false);
 
   const prevCalledTicketRef = useRef(null);
-  const intialQueueLoadedRef = useRef(false);
+  const initialQueueLoadedRef = useRef(false);
   const seenWaitingIdsRef = useRef(new Set());
   const notifiedExpiredPickupRef = useRef(new Set());
 
