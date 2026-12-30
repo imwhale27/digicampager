@@ -1146,21 +1146,63 @@ const handleBumpReturnCamera = async (cam) => {
                 <div className="px-6 pb-8 pt-2 min-h-[540px] flex flex-col justify-between">
                   {/* STATE 1: IT'S YOUR TURN! */}
                   {myQueueEntry?.status === 'called' ? (
-                    <div className="flex-1 flex flex-col items-center justify-center text-center space-y-5 py-2">
-                      <div className="w-20 h-20 rounded-full bg-zinc-950 text-[#f59e0b] flex items-center justify-center shadow-2xl animate-bounce">
-                        <Bell className="w-10 h-10" />
-                      </div>
-                      <div>
-                        <span className="inline-block px-3 py-1 rounded-full bg-zinc-950/15 font-mono text-xs font-bold uppercase tracking-widest mb-2">
-                          Ticket {myQueueEntry.ticket}
-                        </span>
-                        <h2 className="text-4xl font-black tracking-tight uppercase leading-none">
-                          IT'S YOUR TURN!
-                        </h2>
-                        <p className="mt-2 font-semibold text-zinc-900/90 text-sm">
-                          Head to the Digicam Booth within 3 mins to collect your camera.
-                        </p>
-                      </div>
+  <div className="flex-1 flex flex-col items-center justify-center text-center space-y-5 py-2">
+    <div className="w-20 h-20 rounded-full bg-zinc-950 text-[#f59e0b] flex items-center justify-center shadow-2xl animate-bounce">
+      <Bell className="w-10 h-10" />
+    </div>
+    <div>
+      <span className="inline-block px-3 py-1 rounded-full bg-zinc-950/15 font-mono text-xs font-bold uppercase tracking-widest mb-2">
+        Ticket {myQueueEntry.ticket}
+      </span>
+      <h2 className="text-4xl font-black tracking-tight uppercase leading-none">
+        IT'S YOUR TURN!
+      </h2>
+      <p className="mt-2 font-semibold text-zinc-900/90 text-sm">
+        Head to the Digicam Booth within 3 mins to collect your camera.
+      </p>
+    </div>
+
+    <div className="w-full bg-zinc-950 text-white rounded-2xl p-4 shadow-xl border border-zinc-800">
+      <p className="text-[10px] font-mono uppercase tracking-widest text-[#f59e0b]">
+        Assigned Unit
+      </p>
+      <p className="text-3xl font-mono font-black tracking-wider mt-1">
+        {myCamera?.label || myQueueEntry.assignedCam}
+      </p>
+      <p className="text-xs text-zinc-400 mt-0.5">
+        {myCamera?.model || 'Digital Camera'}
+      </p>
+    </div>
+
+    {myCamera?.endsAt && (() => {
+      const pickupSecs = getSecondsLeft(myCamera);
+      return (
+        <div
+          className={`w-full rounded-2xl p-4 text-center border ${
+            pickupSecs > 0
+              ? 'bg-zinc-950/90 border-zinc-800 text-[#f59e0b]'
+              : 'bg-red-950 border-red-500 text-red-200'
+          }`}
+        >
+          {pickupSecs > 0 ? (
+            <>
+              <p className="text-[10px] font-mono uppercase tracking-widest text-zinc-400">
+                Pickup window closes in
+              </p>
+              <p className="text-4xl font-mono font-black tabular-nums mt-1">
+                {formatTimer(pickupSecs)}
+              </p>
+            </>
+          ) : (
+            <p className="text-xs sm:text-sm font-semibold leading-relaxed">
+              Your 3-minute pickup window has ended—you&apos;ll be moved to the back of the queue if you haven&apos;t checked in at the booth.
+            </p>
+          )}
+        </div>
+      );
+    })()}
+  </div>
+) :
 
                       <div className="w-full bg-zinc-950 text-white rounded-2xl p-4 shadow-xl border border-zinc-800">
                         <p className="text-[10px] font-mono uppercase tracking-widest text-[#f59e0b]">
