@@ -422,6 +422,8 @@ if (!initialQueueLoadedRef.current) {
 
   // --- Staff Alert: 3-min Pickup Window Expired ---
 useEffect(() => {
+  if (activeTab !== 'staff' || !isStaffUnlocked) return;
+
   cameras.forEach((cam) => {
     if (cam.status === 'called' && cam.endsAt && nowMs >= cam.endsAt) {
       const key = `${cam.id}_${cam.ticketId}`;
@@ -435,7 +437,7 @@ useEffect(() => {
       }
     }
   });
-}, [cameras, nowMs, soundEnabled]);
+}, [cameras, nowMs, soundEnabled, activeTab, isStaffUnlocked]);
   
   // --- Guest Action: Join Queue (Atomic Ticket Number Transaction) ---
   const handleJoinQueue = async (e) => {
