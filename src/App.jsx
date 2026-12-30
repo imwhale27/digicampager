@@ -1698,40 +1698,56 @@ const handleBumpReturnCamera = async (cam) => {
                                 )}
                               </div>
 
-                              <div className="flex flex-wrap items-center gap-1.5">
-                                {isCalled && (
-                                  <button
-                                    onClick={() => handleStartTimer(cam.id)}
-                                    className="flex-1 px-2.5 py-1.5 rounded-lg bg-[#f59e0b] hover:bg-amber-400 text-zinc-950 font-bold text-xs flex items-center justify-center gap-1"
-                                  >
-                                    <Play className="w-3 h-3 fill-current" /> Start Timer
-                                  </button>
-                                )}
-                                {!isCalled && (
-                                  <>
-                                    <button
-                                      onClick={() => handleExtendTime(cam.id, 2)}
-                                      className="px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 font-mono text-xs font-semibold"
-                                    >
-                                      +2m
-                                    </button>
-                                    <button
-                                      onClick={() => handleSend2mNudge(cam.id)}
-                                      disabled={!cam.telegramChatId}
-                                      title={cam.telegramChatId ? 'Send Telegram nudge' : 'Guest did not link Telegram'}
-                                      className="px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 disabled:opacity-40 border border-sky-500/40 text-sky-300 text-xs font-semibold flex items-center gap-1"
-                                    >
-                                      <Send className="w-3 h-3" /> 2 mins left
-                                    </button>
-                                  </>
-                                )}
-                                <button
-                                  onClick={() => handleMarkReturned(cam.id)}
-                                  className="ml-auto px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs flex items-center gap-1"
-                                >
-                                  <Check className="w-3.5 h-3.5" /> Returned
-                                </button>
-                              </div>
+                             <div className="flex flex-wrap items-center gap-1.5">
+  {isCalled && (
+    <>
+      <button
+        onClick={() => handleStartTimer(cam.id)}
+        className="flex-1 px-2.5 py-1.5 rounded-lg bg-[#f59e0b] hover:bg-amber-400 text-zinc-950 font-bold text-xs flex items-center justify-center gap-1"
+      >
+        <Play className="w-3 h-3 fill-current" /> Start Timer
+      </button>
+      <button
+        onClick={() => handleMoveToBack(cam)}
+        className="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-semibold"
+      >
+        Move to back
+      </button>
+    </>
+  )}
+  {!isCalled && (
+    <>
+      <button
+        onClick={() => handleExtendTime(cam.id, 2)}
+        className="px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 font-mono text-xs font-semibold"
+      >
+        +2m
+      </button>
+      <button
+        onClick={() => handleSend2mNudge(cam.id)}
+        disabled={!cam.telegramChatId}
+        title={cam.telegramChatId ? 'Send Telegram nudge' : 'Guest did not link Telegram'}
+        className="px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 disabled:opacity-40 border border-sky-500/40 text-sky-300 text-xs font-semibold flex items-center gap-1"
+      >
+        <Send className="w-3 h-3" /> 2 mins left
+      </button>
+      <button
+        onClick={() => handleBumpReturnCamera(cam)}
+        disabled={!cam.telegramChatId}
+        title={cam.telegramChatId ? 'Remind guest to return camera' : 'Guest did not link Telegram'}
+        className="px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 disabled:opacity-40 border border-rose-500/40 text-rose-300 text-xs font-semibold flex items-center gap-1"
+      >
+        <Bell className="w-3 h-3" /> Bump to return
+      </button>
+    </>
+  )}
+  <button
+    onClick={() => handleMarkReturned(cam.id)}
+    className="ml-auto px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs flex items-center gap-1"
+  >
+    <Check className="w-3.5 h-3.5" /> Returned
+  </button>
+</div>
                             </div>
                           )}
                         </div>
