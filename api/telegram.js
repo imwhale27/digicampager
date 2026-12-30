@@ -1,20 +1,43 @@
 import { initializeApp, cert, getApps } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 
-if (!getApps().length && process.env.FIREBASE_SERVICE_ACCOUNT) {
-  initializeApp({
-    credential: cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)),
-  });
+let db = null;
+let initError = null;
+
+try {
+  if (!getApps().length && process.env.FIREBASE_SERVICE_ACCOUNT) {
+    const raw = process.env.FIREBASE_SERVICE_ACCOUNT.trim();
+    const serviceAccount = JSON.parse(raw);
+
+    // Fix escaped newlines in private_key if pasted from certain editors/dashboards
+    if (serviceAccount.private_key) {
+      serviceAccount.private_key = serviceAccount.private_key.replace(/\\n/g, '\n');
+    }
+
+    initializeApp({
+      credential: cert(serviceAccount),
+    });
+  }
+  if (getApps().length) {
+    db = getFirestore();
+  }
+} catch (err) {
+  initError = err.message;
+  console.error('Firebase Admin init error:', err);
 }
 
-const db = getApps().length ? getFirestore() : null;
 const appId = process.env.APP_ID || 'default-app-id';
 
 export default async function handler(req, res) {
-  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
 
   const token = process.env.TELEGRAM_BOT_TOKEN;
-  if (!token) return res.status(500).json({ error: 'Missing TELEGRAM_BOT_TOKEN' });
+  if (!token) {
+    console.error('Missing TELEGRAM_BOT_TOKEN');
+    return res.status(500).json({ error: 'Missing TELEGRAM_BOT_TOKEN' });
+  }
 
   const sendMessage = async (chatId, text) => {
     const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
@@ -26,7 +49,7 @@ export default async function handler(req, res) {
   };
 
   try {
-    const body = req.body || {};
+    const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
 
     // 1. Incoming webhook when a guest taps Start in Telegram
     if (body.message?.chat) {
@@ -39,7 +62,12 @@ export default async function handler(req, res) {
 
         if (db) {
           const ref = db.doc(`artifacts/${appId}/public/data/queue/${ticketId}`);
-          await ref.set({ telegramChatId: String(chatId), telegramLinked: true }, { merge: true });
+          await ref.set(
+            { telegramChatId: String(chatId), telegramLinked: true },
+            { merge: true }
+          );
+        } else {
+          console.error('Firestore db not initialized:', initError);
         }
 
         await sendMessage(
@@ -64,6 +92,6 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Invalid payload' });
   } catch (err) {
     console.error('Telegram API error:', err);
-    return res.status(500).json({ error: 'Internal server error' });
+    return res.status(500).json({ error: err.message || 'Internal server error' });
   }
 }
