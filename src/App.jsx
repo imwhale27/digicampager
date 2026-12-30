@@ -702,7 +702,8 @@ const handleMoveToBack = async (cam) => {
       nudgeSent: false,
     });
     await batch.commit();
-
+notifiedExpiredPickupRef.current.delete(`${cam.id}_${entry.id}`);
+    
     // Let them know on Telegram if linked
     if (entry.telegramChatId) {
       await sendRealTelegramAlert(
